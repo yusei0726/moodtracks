@@ -34,7 +34,7 @@
 
 ### 2. 認証機能の実装
 
-- [ ] 2.1 (P) Firebase Authentication でソーシャルログインを実装する
+- [x] 2.1 (P) Firebase Authentication でソーシャルログインを実装する
   - Google OAuth、Apple Sign-In の認証フロー実装
   - SignInScreen コンポーネント作成
   - 認証状態管理（React Context）

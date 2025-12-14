@@ -46,7 +46,9 @@ npm install
 cd ios && pod install && cd ..
 ```
 
-### 2. バックエンド開発（Docker使用）
+### 2. Firebase セットアップ
+
+#### 2-1. ローカル開発環境（Firebase Emulator）
 
 ```bash
 # Firebase Emulator起動
@@ -58,6 +60,15 @@ docker-compose up firebase-emulator
 # Storage: http://localhost:9199
 # Functions: http://localhost:5001
 ```
+
+#### 2-2. 本番環境（Firebase Console）
+
+⚠️ **Task 1.3 完了には実際のFirebaseプロジェクト作成が必要です**
+
+詳細な手順は [FIREBASE_SETUP.md](./FIREBASE_SETUP.md) を参照:
+- Firebase Console でプロジェクト作成（asia-northeast1リージョン）
+- Firestore、Storage、Auth、Functions、FCM を有効化
+- `mobile/.env.production` に認証情報を設定
 
 ### 3. モバイルアプリ開発（ローカル環境）
 
@@ -207,6 +218,7 @@ docker-compose logs firebase-emulator
 
 ## ドキュメント
 
+- [Firebase プロジェクト作成ガイド](./FIREBASE_SETUP.md) ⚠️ **本番環境セットアップ必須**
 - [要件定義](./.kiro/specs/moodtracks-mvp/requirements.md)
 - [技術設計](./.kiro/specs/moodtracks-mvp/design.md)
 - [実装タスク](./.kiro/specs/moodtracks-mvp/tasks.md)

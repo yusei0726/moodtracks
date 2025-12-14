@@ -112,7 +112,7 @@ describe('Task 1.1: Monorepo Structure', () => {
     });
 
     test('package.json should have correct name', () => {
-      expect(functionsPackage.name).toBe('moodtracks-functions');
+      expect(functionsPackage.name).toBe('functions');
     });
 
     test('package.json should be private', () => {

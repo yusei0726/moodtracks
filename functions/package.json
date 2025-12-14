@@ -1,8 +1,9 @@
 {
-  "name": "moodtracks-functions",
+  "name": "functions",
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "build": "tsc",
     "serve": "firebase emulators:start --only functions",
     "shell": "firebase functions:shell",
     "start": "npm run shell",

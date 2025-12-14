@@ -25,7 +25,7 @@
   - 環境変数（.env.production）を設定
   - _Requirements: 9.2, 9.3, 10.1_
 
-- [ ] 1.4 Cloud Functions for Firebase をセットアップする
+- [x] 1.4 Cloud Functions for Firebase をセットアップする
   - functions/ディレクトリ初期化（TypeScript）
   - functions/src/index.ts の基本構造作成
   - firebase.json で関数デプロイ設定（asia-northeast1）

@@ -31,6 +31,8 @@ export interface AuthState {
  * Authentication context value
  */
 export interface AuthContextValue extends AuthState {
+  signInWithEmail: (email: string, password: string) => Promise<void>;
+  signUpWithEmail: (email: string, password: string) => Promise<void>;
   signInWithGoogle: () => Promise<void>;
   signInWithApple: () => Promise<void>;
   signOut: () => Promise<void>;

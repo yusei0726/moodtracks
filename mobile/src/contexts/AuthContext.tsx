@@ -90,6 +90,38 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
   }, []);
 
   /**
+   * Sign up with email and password
+   */
+  const signUpWithEmail = useCallback(
+    async (email: string, password: string): Promise<void> => {
+      try {
+        await auth().createUserWithEmailAndPassword(email, password);
+        // onAuthStateChanged will handle the rest
+      } catch (error) {
+        console.error('Email sign-up error:', error);
+        throw error;
+      }
+    },
+    [],
+  );
+
+  /**
+   * Sign in with email and password
+   */
+  const signInWithEmail = useCallback(
+    async (email: string, password: string): Promise<void> => {
+      try {
+        await auth().signInWithEmailAndPassword(email, password);
+        // onAuthStateChanged will handle the rest
+      } catch (error) {
+        console.error('Email sign-in error:', error);
+        throw error;
+      }
+    },
+    [],
+  );
+
+  /**
    * Sign in with Google OAuth
    */
   const signInWithGoogle = useCallback(async (): Promise<void> => {
@@ -166,11 +198,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
   const value = useMemo<AuthContextValue>(
     () => ({
       ...state,
+      signInWithEmail,
+      signUpWithEmail,
       signInWithGoogle,
       signInWithApple,
       signOut,
     }),
-    [state, signInWithGoogle, signInWithApple, signOut],
+    [state, signInWithEmail, signUpWithEmail, signInWithGoogle, signInWithApple, signOut],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -55,6 +55,18 @@ describe('Task 2.1: Firebase Authentication Implementation', () => {
       expect(content).toMatch(/export.*useAuth/);
     });
 
+    test('AuthContext should implement signInWithEmail', () => {
+      const authContextPath = path.join(srcDir, 'contexts/AuthContext.tsx');
+      const content = fs.readFileSync(authContextPath, 'utf8');
+      expect(content).toMatch(/signInWithEmail/);
+    });
+
+    test('AuthContext should implement signUpWithEmail', () => {
+      const authContextPath = path.join(srcDir, 'contexts/AuthContext.tsx');
+      const content = fs.readFileSync(authContextPath, 'utf8');
+      expect(content).toMatch(/signUpWithEmail/);
+    });
+
     test('AuthContext should implement signInWithGoogle', () => {
       const authContextPath = path.join(srcDir, 'contexts/AuthContext.tsx');
       const content = fs.readFileSync(authContextPath, 'utf8');
@@ -110,6 +122,26 @@ describe('Task 2.1: Firebase Authentication Implementation', () => {
       const signInScreenPath = path.join(srcDir, 'screens/SignInScreen.tsx');
       const content = fs.readFileSync(signInScreenPath, 'utf8');
       expect(content).toMatch(/isLoading|loading/);
+    });
+
+    test('SignInScreen should have email input field', () => {
+      const signInScreenPath = path.join(srcDir, 'screens/SignInScreen.tsx');
+      const content = fs.readFileSync(signInScreenPath, 'utf8');
+      expect(content).toMatch(/email|Email/);
+      expect(content).toMatch(/TextInput/);
+    });
+
+    test('SignInScreen should have password input field', () => {
+      const signInScreenPath = path.join(srcDir, 'screens/SignInScreen.tsx');
+      const content = fs.readFileSync(signInScreenPath, 'utf8');
+      expect(content).toMatch(/password|Password/);
+      expect(content).toMatch(/secureTextEntry/);
+    });
+
+    test('SignInScreen should toggle between sign-in and sign-up modes', () => {
+      const signInScreenPath = path.join(srcDir, 'screens/SignInScreen.tsx');
+      const content = fs.readFileSync(signInScreenPath, 'utf8');
+      expect(content).toMatch(/signin|signup/i);
     });
   });
 

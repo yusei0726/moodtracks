@@ -18,7 +18,7 @@
   - React Navigation 6.xのインストール
   - _Requirements: 11.1_
 
-- [ ] 1.3 Firebase プロジェクトを作成しSDKを統合する
+- [x] 1.3 Firebase プロジェクトを作成しSDKを統合する
   - Firebase Console でプロジェクト作成（asia-northeast1リージョン）
   - Firebase SDK（Auth、Firestore、Storage、FCM、Functions）をインストール
   - mobile/src/services/firebase.ts で初期化コード実装

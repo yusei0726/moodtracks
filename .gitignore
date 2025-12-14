@@ -18,7 +18,9 @@ lib/
 *~
 .env
 .env.local
+.env.production
 .env.production.local
+mobile/.env.production
 
 # IDEs
 .vscode/

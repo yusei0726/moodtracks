@@ -1,0 +1,43 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // users collection - placeholder for task 3.3
+    match /users/{userId} {
+      allow read: if true;
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && request.auth.uid == resource.data.authId;
+      allow delete: if false;
+    }
+
+    // moments collection - placeholder for task 3.3
+    match /moments/{momentId} {
+      allow read: if true;
+      allow create: if isAuthenticated();
+      allow update: if false;
+      allow delete: if isAuthenticated();
+    }
+
+    // reactions collection - placeholder for task 3.3
+    match /reactions/{reactionId} {
+      allow read: if true;
+      allow create: if isAuthenticated();
+      allow update: if false;
+      allow delete: if isAuthenticated();
+    }
+
+    // cityStats collection - placeholder for task 3.3
+    match /cityStats/{cityName} {
+      allow read: if true;
+      allow create, update, delete: if false;
+    }
+  }
+}

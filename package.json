@@ -1,0 +1,22 @@
+{
+  "name": "moodtracks-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "mobile",
+    "functions"
+  ],
+  "scripts": {
+    "mobile:start": "cd mobile && npm start",
+    "mobile:ios": "cd mobile && npx react-native run-ios",
+    "mobile:android": "cd mobile && npx react-native run-android",
+    "functions:dev": "cd functions && npm run serve",
+    "functions:deploy": "cd functions && npm run deploy",
+    "functions:logs": "cd functions && npm run logs",
+    "test": "jest"
+  },
+  "devDependencies": {
+    "typescript": "^5.3.0",
+    "jest": "^29.0.0"
+  }
+}

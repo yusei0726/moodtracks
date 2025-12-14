@@ -1,0 +1,51 @@
+# Dependencies
+node_modules/
+*/node_modules/
+
+# Testing
+coverage/
+*.log
+
+# Production
+build/
+dist/
+lib/
+
+# Misc
+.DS_Store
+*.swp
+*.swo
+*~
+.env
+.env.local
+.env.production.local
+
+# IDEs
+.vscode/
+.idea/
+*.iml
+
+# React Native
+mobile/ios/Pods/
+mobile/ios/build/
+mobile/android/app/build/
+mobile/android/.gradle/
+mobile/android/build/
+mobile/android/app/release/
+
+# Metro
+mobile/.metro-health-check*
+mobile/metro-*
+
+# Temporary files
+*.tmp
+*.temp
+.cache/
+
+# Firebase
+.firebase/
+firebase-debug.log
+firestore-debug.log
+
+# OS
+Thumbs.db

@@ -236,6 +236,46 @@ export class MomentsAPI {
     // Return top N moments
     return sorted.slice(0, limit);
   }
+
+  /**
+   * Get a single moment by ID
+   */
+  static async getMomentById(momentId: string): Promise<Moment | null> {
+    // Simulate network delay
+    await new Promise(resolve => setTimeout(resolve, 200));
+
+    const moment = MOCK_MOMENTS.find(m => m.id === momentId);
+    return moment || null;
+  }
+
+  /**
+   * Create a new moment (add to in-memory store)
+   * Requirements: 12
+   */
+  static async createMoment(
+    momentData: Omit<Moment, 'id' | 'reactionCount' | 'createdAt' | 'updatedAt'>,
+  ): Promise<Moment> {
+    // Simulate network delay
+    const delay = 200 + Math.random() * 300;
+    await new Promise(resolve => setTimeout(resolve, delay));
+
+    // Generate unique ID
+    const id = `moment-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+
+    // Create new moment
+    const newMoment: Moment = {
+      ...momentData,
+      id,
+      reactionCount: 0,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+
+    // Add to in-memory store
+    MOCK_MOMENTS.unshift(newMoment);
+
+    return newMoment;
+  }
 }
 
 // Mock user data for testing

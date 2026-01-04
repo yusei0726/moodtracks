@@ -117,14 +117,14 @@
 
 ### 7. UploadScreen 実装
 
-- [ ] 7.1 UploadScreen の基本構造を実装する
+- [x] 7.1 UploadScreen の基本構造を実装する
   - mobile/src/screens/UploadScreen.tsx を作成
   - "カメラ"と"ギャラリー"ボタンUI
   - ボタンタップでMediaService.launchCamera()またはlaunchImageLibrary()を呼び出し
   - 選択/撮影したメディアのプレビュー表示
   - _Requirements: 10, 11_
 
-- [ ] 7.2 位置情報と時間帯の自動検出を実装する
+- [x] 7.2 位置情報と時間帯の自動検出を実装する
   - LocationService.getCurrentLocation()を呼び出して現在地を取得
   - LocationService.getCityName()を呼び出して街名を取得（モック実装）
   - 現在時刻から時間帯を自動判定（朝: 5-11、昼: 11-17、夜: 17-5）
@@ -133,7 +133,7 @@
   - 位置情報パーミッション拒否時は手動選択のみ
   - _Requirements: 11, 18_
 
-- [ ] 7.3 アップロード処理を実装する
+- [x] 7.3 アップロード処理を実装する
   - "アップロード"ボタン実装
   - ファイルサイズ検証（50MB以下）
   - MomentsAPI.createMoment()を呼び出してmomentを作成（in-memoryストアに追加）
@@ -142,7 +142,7 @@
   - アップロード完了後、該当する街のMoodBoardScreenに遷移
   - _Requirements: 12_
 
-- [ ] 7.4 エラーハンドリングを実装する
+- [x] 7.4 エラーハンドリングを実装する
   - ファイルサイズ超過エラー（>50MB）
   - カメラ/ギャラリーパーミッション拒否エラー
   - 位置情報パーミッション拒否時のフォールバック（手動街名選択）

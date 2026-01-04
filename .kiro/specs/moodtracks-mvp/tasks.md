@@ -34,12 +34,23 @@
 
 ### 2. 認証機能の実装
 
-- [x] 2.1 (P) Firebase Authentication でソーシャルログインを実装する
-  - Google OAuth、Apple Sign-In の認証フロー実装
+- [x] 2.1 (P) Firebase Authentication でソーシャルログインを実装する（モック版）
+  - Google OAuth、Apple Sign-In の認証フロー実装（モック）
   - SignInScreen コンポーネント作成
   - 認証状態管理（React Context）
   - 認証トークンの安全な保存（AsyncStorage）
   - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5_
+  - _Note: Firebase ビルドエラーのため、一時的にモック実装_
+
+- [ ] 2.1.5 (P) モック認証を Firebase Authentication に置き換える
+  - React Native のバージョンアップ（0.73 → 0.76+）または Firebase の互換性問題を解決
+  - Firebase Authentication パッケージの再インストール
+  - gRPC-Core ビルドエラーの解決
+  - AuthContext のモック実装を Firebase 実装に置き換え
+  - Google Sign-In と Apple Sign-In の実際の認証フロー実装
+  - Firebase Authentication の動作確認とテスト
+  - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5_
+  - _Blocked by: React Native 0.73 + Firebase 互換性問題_
 
 - [ ] 2.2 (P) ユーザー登録時に Firestore に users ドキュメントを作成する
   - 初回ログイン時に users コレクションにドキュメント作成
@@ -58,6 +69,7 @@
 - [ ] 3.2 Firestore 複合インデックスを作成する
   - moments: cityName + timeCategory + reactionCount
   - moments: cityName + timeCategory + createdAt
+  - moments: cityName + reactionCount + createdAt（街の代表投稿取得用）
   - moments: userId + createdAt
   - reactions: momentId + userId
   - Firebase Console でインデックス作成
@@ -166,6 +178,14 @@
   - latestMomentAt でソート
   - _Requirements: 5.1, 5.2, 5.3_
 
+- [ ] 6.4.5 街の代表投稿取得 API を実装する
+  - MomentsAPI.getTopMomentsForCity() 関数実装
+  - cityName でフィルタリング
+  - reactionCount と createdAt でソート
+  - limit パラメータで件数指定（デフォルト3件）
+  - MapScreen での投稿オーバーレイ表示用
+  - _Requirements: 5.1, 5.2_
+
 - [ ] 6.5 ユーザー情報取得 API を実装する
   - MomentsAPI.getUser() 関数実装
   - userId から users ドキュメント取得
@@ -174,14 +194,14 @@
 
 ### 7. Mapbox カスタムマップスタイル設定
 
-- [ ] 7.1 Mapbox Studio でカスタムスタイルを作成する
+- [x] 7.1 Mapbox Studio でカスタムスタイルを作成する
   - dark-v11 ベースのダークテーマ作成
   - MoodTracks 専用カラーパレット適用（背景#1A1A1D、道路#2D2D35等）
   - アンビエントライト調整（0.3〜0.4）
   - スタイルURLを取得
   - _Requirements: 5.6, 12.3_
 
-- [ ] 7.2 カスタムマップスタイル設定を実装する
+- [x] 7.2 カスタムマップスタイル設定を実装する
   - mobile/src/config/mapStyles.ts 作成
   - MAPBOX_STYLES.custom にスタイルURL設定
   - getMapStyle() 関数実装
@@ -189,27 +209,35 @@
 
 ### 8. マップベースホーム画面（MapScreen）実装
 
-- [ ] 8.1 MapScreen の基本構造を実装する
+- [x] 8.1 MapScreen の基本構造を実装する
   - Mapbox GL Native (@rnmapbox/maps) 統合
   - MapboxGL.MapView コンポーネント設定
   - カスタムスタイル適用
   - 初期カメラ位置（東京: 139.7671, 35.6812）設定
   - _Requirements: 5.1, 5.6, 5.8_
 
-- [ ] 8.2 都市ピンマーカー（CityPinMarker）コンポーネントを実装する
+- [x] 8.2 都市ピンマーカー（CityPinMarker）コンポーネントを実装する
   - 投稿数に応じた動的サイズ計算（30px〜80px）
   - 投稿数に応じた色調変化（紫→ピンク→オレンジ→金色）
   - グロー効果の実装（投稿数に応じた強度）
   - MapboxGL.PointAnnotation 使用
   - _Requirements: 5.2, 12.4_
 
-- [ ] 8.3 現在地ボタン機能を実装する
+- [x] 8.2.5 街の代表的な投稿をマップ上にオーバーレイする
+  - 各都市のreactionCount上位3件の投稿を取得
+  - MarkerViewで町のピン周辺に画像を配置（ピンの周囲に3枚を扇状に配置）
+  - サムネイル画像（小サイズ、円形で48px）
+  - タップで個別投稿詳細に遷移
+  - 軽量化のため、表示エリア内の都市のみ取得
+  - _Requirements: 5.1, 5.2, 12.4_
+
+- [x] 8.3 現在地ボタン機能を実装する
   - 現在地取得ボタンUI
   - getCurrentLocation() 呼び出し
   - カメラを現在地に移動（MapboxGL.Camera）
   - _Requirements: 5.7_
 
-- [ ] 8.4 ムードボードプレビュー（MoodBoardPreviewBottomSheet）を実装する
+- [x] 8.4 ムードボードプレビュー（MoodBoardPreviewBottomSheet）を実装する
   - BottomSheet コンポーネント作成
   - 3〜5件の moment をコラージュレイアウトで表示
   - 重なり合うレイアウト（marginLeft: -30）
@@ -217,33 +245,44 @@
   - 「ムードボードを見る」ボタン
   - _Requirements: 5.3, 5.4, 5.5_
 
-- [ ] 8.5 MapScreen の都市ピンタップ処理を実装する
+- [x] 8.5 MapScreen の都市ピンタップ処理を実装する
   - ピンタップ時にプレビュー用 moment 取得（最新5件）
   - MoodBoardPreviewBottomSheet 表示
   - 「ムードボードを見る」ボタンで街ページ遷移
   - _Requirements: 5.3, 5.4, 5.5_
 
+- [x] 8.6 MapScreen に都市データ取得とピン配置を実装する
+  - cityPins state の管理
+  - loadCities() 関数実装（useEffect で初回読み込み）
+  - CityPinMarker コンポーネントを cityPins.map() で配置
+  - RepresentativeMomentsOverlay コンポーネントを cityPins.map() で配置
+  - モックデータでの動作確認（API実装前）
+  - _Requirements: 5.1, 5.2_
+
 ### 9. ムードボード画面（MoodBoardScreen）実装
 
-- [ ] 9.1 MoodBoardScreen の基本構造を実装する
+- [x] 9.1 MoodBoardScreen の基本構造を実装する
   - 街名をヘッダーに表示
   - TimeCategorySelector コンポーネント（朝/昼/夜タブ）
   - タブ切り替え時のムードボード更新
   - _Requirements: 6.1, 6.2, 6.3_
+  - _Note: モック API で実装、テスト完了_
 
-- [ ] 9.2 ムードボードグリッド表示を実装する
+- [x] 9.2 ムードボードグリッド表示を実装する
   - FlatList で moment を2カラムグリッド表示
   - リアクション数に応じた動的サイズ計算
   - 無限スクロール対応（遅延読み込み）
   - Pull-to-refresh 実装
   - _Requirements: 2.1, 2.3, 2.4, 2.5, 6.4_
+  - _Note: モック API で実装、テスト完了_
 
-- [ ] 9.3 MomentCard コンポーネントを実装する
+- [x] 9.3 MomentCard コンポーネントを実装する
   - 画像/動画サムネイル表示
   - リアクションボタン（ハートアイコン）
   - リアクション数表示
   - タップ時のアニメーション効果
   - _Requirements: 3.1, 3.2, 3.3, 3.5_
+  - _Note: モック API で実装、テスト完了_
 
 - [ ] 9.4 リアルタイム更新（useRealtimeMoments フック）を実装する
   - Firestore onSnapshot リスナー実装

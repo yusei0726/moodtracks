@@ -88,6 +88,7 @@ moodtracks/
 │   │   │   └── SignInScreen.tsx
 │   │   ├── components/            # 再利用可能なコンポーネント
 │   │   │   ├── CityPinMarker.tsx
+│   │   │   ├── RepresentativeMomentsOverlay.tsx
 │   │   │   ├── MoodBoardPreviewBottomSheet.tsx
 │   │   │   ├── MomentCard.tsx
 │   │   │   ├── TimeCategorySelector.tsx
@@ -845,6 +846,27 @@ export class MomentsAPI {
   }
 
   /**
+   * 街の代表的な投稿取得（reactionCount上位N件）
+   * MapScreenでの投稿オーバーレイ表示用
+   */
+  static async getTopMomentsForCity(cityName: string, limit: number = 3): Promise<Moment[]> {
+    const momentsRef = collection(db, 'moments')
+    const q = query(
+      momentsRef,
+      where('cityName', '==', cityName),
+      orderBy('reactionCount', 'desc'),
+      orderBy('createdAt', 'desc'),
+      limit(limit)
+    )
+    const snapshot = await getDocs(q)
+
+    return snapshot.docs.map((doc) => ({
+      id: doc.id,
+      ...doc.data()
+    })) as Moment[]
+  }
+
+  /**
    * ユーザー情報取得（個別投稿表示時のみ使用）
    */
   static async getUser(userId: string): Promise<User> {
@@ -879,7 +901,8 @@ App
     ├── TabNavigator
     │   ├── HomeTab
     │   │   └── MapScreen
-    │   │       └── CityPinMarker (複数)
+    │   │       ├── CityPinMarker (複数)
+    │   │       └── RepresentativeMomentsOverlay (複数)
     │   │
     │   ├── MoodBoardTab
     │   │   └── MoodBoardScreen
@@ -912,6 +935,7 @@ import MapboxGL from '@rnmapbox/maps'
 import { MomentsAPI } from '../services/api'
 import { geocodeCity } from '../services/location'
 import { CityPinMarker } from '../components/CityPinMarker'
+import { RepresentativeMomentsOverlay } from '../components/RepresentativeMomentsOverlay'
 import { MoodBoardPreviewBottomSheet } from '../components/MoodBoardPreviewBottomSheet'
 import { MAPBOX_STYLES } from '../config/mapStyles'
 
@@ -923,6 +947,7 @@ interface CityPin {
   momentCount: number
   latitude: number
   longitude: number
+  topMoments: Moment[] // reactionCount上位3件の代表投稿
 }
 
 export const MapScreen: React.FC = () => {
@@ -940,9 +965,12 @@ export const MapScreen: React.FC = () => {
     const pins = await Promise.all(
       cities.map(async (city) => {
         const coords = await geocodeCity(city.cityName)
+        // 各都市の代表的な投稿（reactionCount上位3件）を取得
+        const topMoments = await MomentsAPI.getTopMomentsForCity(city.cityName, 3)
         return {
           cityName: city.cityName,
           momentCount: city.momentCount,
+          topMoments,
           ...coords
         }
       })
@@ -993,6 +1021,15 @@ export const MapScreen: React.FC = () => {
             momentCount={pin.momentCount}
             coordinate={[pin.longitude, pin.latitude]}
             onPress={() => handlePinPress(pin)}
+          />
+        ))}
+
+        {/* 街の代表的な投稿オーバーレイ（reactionCount上位3件） */}
+        {cityPins.map((pin) => (
+          <RepresentativeMomentsOverlay
+            key={`overlay-${pin.cityName}`}
+            moments={pin.topMoments}
+            coordinate={[pin.longitude, pin.latitude]}
           />
         ))}
       </MapboxGL.MapView>
@@ -1963,6 +2000,123 @@ const styles = StyleSheet.create({
 - 投稿数に応じて動的にサイズ・色・グロー効果を変化させ、視覚的階層を表現
 - 「美的さ故のシンプルさ」: 装飾は控えめだが、色調とグローで世界観を醸成
 - 紫→ピンク→オレンジ→金色のグラデーション: 街の活気を直感的に表現
+
+#### 6.4.4 RepresentativeMomentsOverlay（街の代表投稿オーバーレイ）
+
+```typescript
+// src/components/RepresentativeMomentsOverlay.tsx
+
+import React from 'react'
+import { Image, StyleSheet, TouchableOpacity, View } from 'react-native'
+import MapboxGL from '@rnmapbox/maps'
+import { useNavigation } from '@react-navigation/native'
+import type { Moment } from '../types/database'
+
+interface Props {
+  moments: Moment[] // reactionCount上位3件
+  coordinate: [number, number] // 都市の中心座標 [longitude, latitude]
+}
+
+export const RepresentativeMomentsOverlay: React.FC<Props> = ({
+  moments,
+  coordinate
+}) => {
+  const navigation = useNavigation()
+
+  // 投稿が3件未満の場合は表示しない（ムードが十分に形成されていない）
+  if (moments.length < 3) {
+    return null
+  }
+
+  const handleMomentPress = (momentId: string) => {
+    navigation.navigate('MomentDetail', { momentId })
+  }
+
+  // ピンの周囲に3枚の画像を扇状に配置するための座標オフセット計算
+  // 基準点からの距離（メートル）をMapboxの座標に変換
+  const offsetDistance = 0.002 // 約220m（ズームレベル11での適切な距離）
+
+  const positions = [
+    { // 左上
+      lng: coordinate[0] - offsetDistance * 0.8,
+      lat: coordinate[1] + offsetDistance * 0.6
+    },
+    { // 右上
+      lng: coordinate[0] + offsetDistance * 0.8,
+      lat: coordinate[1] + offsetDistance * 0.6
+    },
+    { // 下
+      lng: coordinate[0],
+      lat: coordinate[1] - offsetDistance * 0.8
+    }
+  ]
+
+  return (
+    <>
+      {moments.slice(0, 3).map((moment, index) => (
+        <MapboxGL.MarkerView
+          key={`moment-${moment.id}`}
+          id={`moment-marker-${moment.id}`}
+          coordinate={[positions[index].lng, positions[index].lat]}
+        >
+          <TouchableOpacity
+            onPress={() => handleMomentPress(moment.id)}
+            activeOpacity={0.8}
+          >
+            <View style={styles.imageContainer}>
+              <Image
+                source={{ uri: moment.thumbnailUrl || moment.mediaUrl }}
+                style={styles.image}
+                resizeMode="cover"
+              />
+              {/* 微細なグロー効果（街の代表であることを示す） */}
+              <View style={styles.glow} />
+            </View>
+          </TouchableOpacity>
+        </MapboxGL.MarkerView>
+      ))}
+    </>
+  )
+}
+
+const styles = StyleSheet.create({
+  imageContainer: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    overflow: 'hidden',
+    borderWidth: 2,
+    borderColor: 'rgba(255, 255, 255, 0.9)',
+    backgroundColor: '#1A1A1D',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.4,
+    shadowRadius: 4,
+    elevation: 4
+  },
+  image: {
+    width: '100%',
+    height: '100%'
+  },
+  glow: {
+    position: 'absolute',
+    top: -4,
+    left: -4,
+    right: -4,
+    bottom: -4,
+    borderRadius: 28,
+    backgroundColor: 'rgba(251, 191, 36, 0.2)', // 金色の微細なグロー
+    zIndex: -1
+  }
+})
+```
+
+**デザインポイント**:
+- **街が主役の表現**: 個人のランキングではなく「この街のムードを代表する3枚」として機能
+- **扇状配置**: ピンの周囲に3枚を配置し、視覚的に街の広がりを表現
+- **小さく控えめ**: 48pxの円形サムネイル、マップの世界観を壊さない
+- **直感的な遷移**: タップで個別投稿詳細へ、街のストーリーを深掘りできる
+- **3件未満は非表示**: ムードが十分に形成されていない街では表示しない（世界観維持）
 
 ---
 

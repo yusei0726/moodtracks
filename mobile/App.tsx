@@ -9,23 +9,23 @@ import {NavigationContainer} from '@react-navigation/native';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {AuthProvider, useAuth} from './src/contexts/AuthContext';
 import {SignInScreen} from './src/screens/SignInScreen';
-import {MainScreen} from './src/screens/MainScreen';
-import {
-  initializeFirebase,
-  useFirebaseEmulators,
-} from './src/services/firebase';
+import {MainTabNavigator} from './src/navigation/MainTabNavigator';
+import {MoodBoardScreen} from './src/screens/MoodBoardScreen';
+import {MomentDetailScreen} from './src/screens/MomentDetailScreen';
+import {ProfileScreen} from './src/screens/ProfileScreen';
 import type {
   AuthStackParamList,
   MainStackParamList,
 } from './src/types/navigation';
 
+// TODO: Re-enable Firebase after resolving gRPC-Core build issues
 // Initialize Firebase
-initializeFirebase();
+// initializeFirebase();
 
 // Use Firebase Emulators in development
-if (__DEV__) {
-  useFirebaseEmulators();
-}
+// if (__DEV__) {
+//   useFirebaseEmulators();
+// }
 
 const AuthStack = createNativeStackNavigator<AuthStackParamList>();
 const MainStack = createNativeStackNavigator<MainStackParamList>();
@@ -47,6 +47,7 @@ const AuthNavigator: React.FC = () => {
 
 /**
  * Main Navigator (when user is logged in)
+ * Uses MainTabNavigator for bottom tabs and modal stack for MoodBoard/MomentDetail
  */
 const MainNavigator: React.FC = () => {
   return (
@@ -55,13 +56,28 @@ const MainNavigator: React.FC = () => {
         headerShown: false,
         animation: 'fade',
       }}>
-      <MainStack.Screen name="Home" component={MainScreen} />
-      {/* More screens will be added in later tasks:
-       * - MoodBoard
-       * - MomentDetail
-       * - Profile
-       * - Upload
-       */}
+      <MainStack.Screen name="MainTabs" component={MainTabNavigator} />
+      <MainStack.Screen
+        name="MoodBoard"
+        component={MoodBoardScreen}
+        options={{
+          presentation: 'modal',
+        }}
+      />
+      <MainStack.Screen
+        name="MomentDetail"
+        component={MomentDetailScreen}
+        options={{
+          presentation: 'modal',
+        }}
+      />
+      <MainStack.Screen
+        name="Profile"
+        component={ProfileScreen}
+        options={{
+          presentation: 'modal',
+        }}
+      />
     </MainStack.Navigator>
   );
 };

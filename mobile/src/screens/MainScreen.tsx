@@ -6,10 +6,16 @@
 
 import React from 'react';
 import {View, Text, StyleSheet, TouchableOpacity} from 'react-native';
+import {useNavigation} from '@react-navigation/native';
+import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {useAuth} from '../contexts/AuthContext';
+import type {MainStackParamList} from '../types/navigation';
+
+type NavigationProp = NativeStackNavigationProp<MainStackParamList>;
 
 export const MainScreen: React.FC = () => {
   const {user, signOut} = useAuth();
+  const navigation = useNavigation<NavigationProp>();
 
   const handleSignOut = async () => {
     try {
@@ -34,9 +40,19 @@ export const MainScreen: React.FC = () => {
           </View>
         )}
 
-        <Text style={styles.message}>
-          MapScreen、MoodBoardScreen等は今後のタスクで実装します。
-        </Text>
+        <TouchableOpacity
+          style={styles.mapButton}
+          onPress={() => navigation.navigate('Map')}>
+          <Text style={styles.mapButtonText}>マップを見る</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.moodBoardButton}
+          onPress={() => navigation.navigate('MoodBoard', {cityName: '東京'})}>
+          <Text style={styles.moodBoardButtonText}>
+            東京のムードボードを見る
+          </Text>
+        </TouchableOpacity>
 
         <TouchableOpacity style={styles.signOutButton} onPress={handleSignOut}>
           <Text style={styles.signOutButtonText}>Sign Out</Text>
@@ -96,6 +112,30 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginBottom: 48,
     lineHeight: 20,
+  },
+  mapButton: {
+    backgroundColor: '#4CAF50',
+    paddingHorizontal: 32,
+    paddingVertical: 16,
+    borderRadius: 12,
+    marginBottom: 16,
+  },
+  mapButtonText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  moodBoardButton: {
+    backgroundColor: '#6B4EFF',
+    paddingHorizontal: 32,
+    paddingVertical: 16,
+    borderRadius: 12,
+    marginBottom: 16,
+  },
+  moodBoardButtonText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '600',
   },
   signOutButton: {
     backgroundColor: '#FF4444',

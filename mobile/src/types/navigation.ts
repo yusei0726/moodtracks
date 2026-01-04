@@ -12,16 +12,23 @@ export type AuthStackParamList = {
 };
 
 /**
+ * Main tab screens (bottom tab navigation)
+ */
+export type MainTabsParamList = {
+  Map: undefined;
+  Upload: undefined;
+  Profile: {userId?: string};
+};
+
+/**
  * Main stack screens (when user is logged in)
- * Will be extended with more screens in later tasks
+ * Includes tab navigator and modal screens
  */
 export type MainStackParamList = {
-  Home: undefined;
-  // More screens will be added in later tasks:
-  // MoodBoard: {cityName: string; timeCategory: TimeCategory};
-  // MomentDetail: {momentId: string};
-  // Profile: {userId: string};
-  // Upload: undefined;
+  MainTabs: NavigatorScreenParams<MainTabsParamList>;
+  MoodBoard: {cityName: string};
+  MomentDetail: {momentId: string};
+  Profile: {userId?: string};
 };
 
 /**

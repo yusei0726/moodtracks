@@ -1,0 +1,4 @@
+	<key>NSCameraUsageDescription</key>
+	<string>写真や動画を撮影してmomentを投稿するため</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>ギャラリーから写真や動画を選択するため</string>

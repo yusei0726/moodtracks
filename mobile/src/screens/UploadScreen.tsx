@@ -128,7 +128,7 @@ export const UploadScreen: React.FC<Props> = ({navigation}) => {
       }
     } catch (error) {
       console.error('Camera error:', error);
-      setMediaError('カメラへのアクセスが拒否されました。設定からカメラの許可を有効にしてください。');
+      setMediaError('カメラの許可が必要です\n設定 > プライバシー > カメラ から許可してください');
     } finally {
       setIsLoadingMedia(false);
     }
@@ -153,7 +153,7 @@ export const UploadScreen: React.FC<Props> = ({navigation}) => {
       }
     } catch (error) {
       console.error('Gallery error:', error);
-      setMediaError('フォトライブラリへのアクセスが拒否されました。設定から許可を有効にしてください。');
+      setMediaError('写真の許可が必要です\n設定 > プライバシー > 写真 から許可してください');
     } finally {
       setIsLoadingMedia(false);
     }
@@ -253,7 +253,7 @@ export const UploadScreen: React.FC<Props> = ({navigation}) => {
         <View style={styles.buttonContainer}>
           <TouchableOpacity
             testID="camera-button"
-            style={styles.selectionButton}
+            style={[styles.selectionButton, styles.buttonSpacing]}
             onPress={handleCameraPress}>
             <Text style={styles.buttonIcon}>📷</Text>
             <Text style={styles.buttonText}>カメラ</Text>
@@ -419,7 +419,6 @@ const styles = StyleSheet.create({
   buttonContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
-    gap: 20,
   },
   selectionButton: {
     width: 140,
@@ -430,6 +429,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 2,
     borderColor: '#3A3A3D',
+  },
+  buttonSpacing: {
+    marginRight: 20,
   },
   buttonIcon: {
     fontSize: 40,

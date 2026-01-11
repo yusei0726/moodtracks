@@ -9,7 +9,7 @@ import React, {useRef, useState, useEffect, useCallback} from 'react';
 import {StyleSheet, View, Pressable, Text, Alert} from 'react-native';
 import MapboxGL from '@rnmapbox/maps';
 import {useNavigation} from '@react-navigation/native';
-import {MAPBOX_STYLES} from '../config/mapStyles';
+import {getMapStyle} from '../config/mapStyles';
 import {MAPBOX_ACCESS_TOKEN} from '@env';
 import {getCurrentLocation} from '../services/location';
 import {MomentsAPI} from '../services/api';
@@ -129,7 +129,7 @@ export const MapScreen: React.FC = () => {
     <View style={styles.container} testID="map-screen">
       <MapboxGL.MapView
         style={styles.map}
-        styleURL={MAPBOX_STYLES.custom}
+        styleURL={getMapStyle()}
         zoomEnabled={true}
         pitchEnabled={false} // 3D回転は無効化（シンプルさ重視）
         rotateEnabled={false}
@@ -204,16 +204,19 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+    backgroundColor: 'rgba(42, 42, 45, 0.95)',
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: {width: 0, height: 2},
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    elevation: 5,
+    borderWidth: 1,
+    borderColor: 'rgba(155, 89, 182, 0.5)',
+    shadowColor: '#9B59B6',
+    shadowOffset: {width: 0, height: 4},
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 8,
   },
   currentLocationIcon: {
     fontSize: 24,
+    color: '#9B59B6',
   },
 });

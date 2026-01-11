@@ -5,11 +5,17 @@
  */
 
 import React from 'react';
+import {Image} from 'react-native';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import {MapScreen} from '../screens/MapScreen';
 import {UploadScreen} from '../screens/UploadScreen';
 import {ProfileScreen} from '../screens/ProfileScreen';
 import type {MainTabsParamList} from '../types/navigation';
+
+// Tab bar icons
+const mapIcon = require('../assets/icons/map.png');
+const uploadIcon = require('../assets/icons/upload.png');
+const userIcon = require('../assets/icons/user.png');
 
 const Tab = createBottomTabNavigator<MainTabsParamList>();
 
@@ -26,6 +32,14 @@ export const MainTabNavigator: React.FC = () => {
           backgroundColor: '#1A1A1D',
           borderTopColor: '#333333',
           borderTopWidth: 1,
+          height: 90, // Increased height to accommodate home indicator
+          paddingBottom: 20, // Extra padding for home indicator
+          paddingTop: 8,
+        },
+        tabBarLabelStyle: {
+          fontSize: 12,
+          fontWeight: '600',
+          marginTop: 4,
         },
         tabBarActiveTintColor: '#9D5BD2', // Purple for active tab
         tabBarInactiveTintColor: '#999999',
@@ -35,7 +49,16 @@ export const MainTabNavigator: React.FC = () => {
         component={MapScreen}
         options={{
           tabBarLabel: 'Map',
-          tabBarIcon: () => null, // TODO: Add map pin icon in task 12
+          tabBarIcon: ({focused}) => (
+            <Image
+              source={mapIcon}
+              style={{
+                width: 32,
+                height: 32,
+                tintColor: focused ? '#9D5BD2' : '#999999',
+              }}
+            />
+          ),
         }}
       />
       <Tab.Screen
@@ -43,7 +66,16 @@ export const MainTabNavigator: React.FC = () => {
         component={UploadScreen}
         options={{
           tabBarLabel: 'Upload',
-          tabBarIcon: () => null, // TODO: Add camera icon in task 12
+          tabBarIcon: ({focused}) => (
+            <Image
+              source={uploadIcon}
+              style={{
+                width: 32,
+                height: 32,
+                tintColor: focused ? '#9D5BD2' : '#999999',
+              }}
+            />
+          ),
         }}
       />
       <Tab.Screen
@@ -51,7 +83,16 @@ export const MainTabNavigator: React.FC = () => {
         component={ProfileScreen}
         options={{
           tabBarLabel: 'Profile',
-          tabBarIcon: () => null, // TODO: Add user profile icon in task 12
+          tabBarIcon: ({focused}) => (
+            <Image
+              source={userIcon}
+              style={{
+                width: 32,
+                height: 32,
+                tintColor: focused ? '#9D5BD2' : '#999999',
+              }}
+            />
+          ),
         }}
       />
     </Tab.Navigator>

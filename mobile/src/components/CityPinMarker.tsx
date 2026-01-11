@@ -5,7 +5,7 @@
  * 世界観を表現するリッチUIデザイン
  */
 
-import React from 'react';
+import React, {memo} from 'react';
 import {View, Text, StyleSheet, Pressable} from 'react-native';
 import MapboxGL from '@rnmapbox/maps';
 
@@ -16,7 +16,7 @@ interface Props {
   onPress: () => void;
 }
 
-export const CityPinMarker: React.FC<Props> = ({
+const CityPinMarkerComponent: React.FC<Props> = ({
   cityName,
   momentCount,
   coordinate,
@@ -88,6 +88,17 @@ export const CityPinMarker: React.FC<Props> = ({
     </MapboxGL.PointAnnotation>
   );
 };
+
+// Performance optimization: Memoize component to prevent unnecessary re-renders
+export const CityPinMarker = memo(CityPinMarkerComponent, (prevProps, nextProps) => {
+  // Custom comparison function for better memoization
+  return (
+    prevProps.cityName === nextProps.cityName &&
+    prevProps.momentCount === nextProps.momentCount &&
+    prevProps.coordinate[0] === nextProps.coordinate[0] &&
+    prevProps.coordinate[1] === nextProps.coordinate[1]
+  );
+});
 
 const styles = StyleSheet.create({
   markerContainer: {

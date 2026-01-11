@@ -3,7 +3,7 @@
  * Displays a single moment with image, reaction button, and reaction count
  */
 
-import React, {useState, useEffect} from 'react';
+import React, {useState, useEffect, memo} from 'react';
 import {
   View,
   Image,
@@ -17,11 +17,19 @@ import type {Moment} from '../types/database';
 
 interface Props {
   moment: Moment;
-  size: number;
-  onReaction: () => void;
+  size: number | string;
+  onReaction?: () => void;
+  onPress?: () => void;
+  onReactionToggle?: () => void;
 }
 
-export const MomentCard: React.FC<Props> = ({moment, size, onReaction}) => {
+const MomentCardComponent: React.FC<Props> = ({
+  moment,
+  size,
+  onReaction,
+  onPress,
+  onReactionToggle,
+}) => {
   const [isReacted, setIsReacted] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const scaleAnim = useState(new Animated.Value(1))[0];
@@ -57,7 +65,8 @@ export const MomentCard: React.FC<Props> = ({moment, size, onReaction}) => {
         await MomentsAPI.addReaction(moment.id);
         setIsReacted(true);
       }
-      onReaction();
+      if (onReaction) onReaction();
+      if (onReactionToggle) onReactionToggle();
     } catch (error) {
       console.error('Reaction error:', error);
     } finally {
@@ -65,10 +74,21 @@ export const MomentCard: React.FC<Props> = ({moment, size, onReaction}) => {
     }
   };
 
+  const handlePress = () => {
+    if (onPress) onPress();
+  };
+
+  const cardSize = typeof size === 'string' ? undefined : size;
+
   return (
-    <View
+    <TouchableOpacity
       testID="moment-card"
-      style={[styles.container, {width: size, height: size}]}>
+      style={[
+        styles.container,
+        cardSize ? {width: cardSize, height: cardSize} : styles.smallCard,
+      ]}
+      onPress={handlePress}
+      activeOpacity={onPress ? 0.8 : 1}>
       <Image
         testID="moment-image"
         source={{uri: moment.thumbnailUrl || moment.mediaUrl}}
@@ -90,9 +110,19 @@ export const MomentCard: React.FC<Props> = ({moment, size, onReaction}) => {
         </Animated.View>
         <Text style={styles.reactionCount}>{moment.reactionCount}</Text>
       </TouchableOpacity>
-    </View>
+    </TouchableOpacity>
   );
 };
+
+// Performance optimization: Memoize component to prevent unnecessary re-renders
+export const MomentCard = memo(MomentCardComponent, (prevProps, nextProps) => {
+  // Custom comparison function for better memoization
+  return (
+    prevProps.moment.id === nextProps.moment.id &&
+    prevProps.moment.reactionCount === nextProps.moment.reactionCount &&
+    prevProps.size === nextProps.size
+  );
+});
 
 const styles = StyleSheet.create({
   container: {
@@ -101,6 +131,10 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     position: 'relative',
     backgroundColor: '#2D2D35',
+  },
+  smallCard: {
+    width: 150,
+    height: 150,
   },
   image: {
     width: '100%',

@@ -74,6 +74,197 @@ describe('MomentsAPI', () => {
       }
     });
   });
+
+  describe('createMoment', () => {
+    it('should create a new moment with generated ID', async () => {
+      const momentData = {
+        userId: 'user-1',
+        cityName: '東京',
+        mediaUrl: 'https://example.com/image.jpg',
+        thumbnailUrl: 'https://example.com/thumb.jpg',
+        mediaType: 'image' as const,
+        timeCategory: 'morning' as TimeCategory,
+        latitude: 35.6812,
+        longitude: 139.7671,
+        staticScore: 0.7,
+      };
+
+      const newMoment = await MomentsAPI.createMoment(momentData);
+
+      expect(newMoment).toBeDefined();
+      expect(newMoment.id).toBeDefined();
+      expect(newMoment.id).toMatch(/^moment-\d+-[a-z0-9]+$/);
+      expect(newMoment.userId).toBe(momentData.userId);
+      expect(newMoment.cityName).toBe(momentData.cityName);
+      expect(newMoment.mediaUrl).toBe(momentData.mediaUrl);
+      expect(newMoment.timeCategory).toBe(momentData.timeCategory);
+    });
+
+    it('should initialize reactionCount to 0', async () => {
+      const momentData = {
+        userId: 'user-2',
+        cityName: '大阪',
+        mediaUrl: 'https://example.com/video.mp4',
+        thumbnailUrl: 'https://example.com/thumb.jpg',
+        mediaType: 'video' as const,
+        timeCategory: 'night' as TimeCategory,
+        latitude: 34.6937,
+        longitude: 135.5023,
+        staticScore: 0.8,
+      };
+
+      const newMoment = await MomentsAPI.createMoment(momentData);
+
+      expect(newMoment.reactionCount).toBe(0);
+    });
+
+    it('should set createdAt and updatedAt timestamps', async () => {
+      const beforeCreate = Date.now();
+
+      const momentData = {
+        userId: 'user-3',
+        cityName: '京都',
+        mediaUrl: 'https://example.com/image2.jpg',
+        thumbnailUrl: 'https://example.com/thumb2.jpg',
+        mediaType: 'image' as const,
+        timeCategory: 'day' as TimeCategory,
+        latitude: 35.0116,
+        longitude: 135.7681,
+        staticScore: 0.9,
+      };
+
+      const newMoment = await MomentsAPI.createMoment(momentData);
+      const afterCreate = Date.now();
+
+      expect(newMoment.createdAt).toBeInstanceOf(Date);
+      expect(newMoment.updatedAt).toBeInstanceOf(Date);
+      expect(newMoment.createdAt.getTime()).toBeGreaterThanOrEqual(beforeCreate);
+      expect(newMoment.createdAt.getTime()).toBeLessThanOrEqual(afterCreate);
+      expect(newMoment.updatedAt.getTime()).toEqual(newMoment.createdAt.getTime());
+    });
+
+    it('should simulate network delay (200-500ms)', async () => {
+      const momentData = {
+        userId: 'user-1',
+        cityName: '東京',
+        mediaUrl: 'https://example.com/image3.jpg',
+        thumbnailUrl: 'https://example.com/thumb3.jpg',
+        mediaType: 'image' as const,
+        timeCategory: 'morning' as TimeCategory,
+        latitude: 35.6812,
+        longitude: 139.7671,
+        staticScore: 0.5,
+      };
+
+      const startTime = Date.now();
+      await MomentsAPI.createMoment(momentData);
+      const endTime = Date.now();
+      const duration = endTime - startTime;
+
+      expect(duration).toBeGreaterThanOrEqual(200);
+      expect(duration).toBeLessThan(600); // Allow some margin
+    });
+
+    it('should add new moment to getMoodBoard results', async () => {
+      const momentData = {
+        userId: 'user-1',
+        cityName: '東京',
+        mediaUrl: 'https://example.com/new-image.jpg',
+        thumbnailUrl: 'https://example.com/new-thumb.jpg',
+        mediaType: 'image' as const,
+        timeCategory: 'day' as TimeCategory,
+        latitude: 35.6812,
+        longitude: 139.7671,
+        staticScore: 0.75,
+      };
+
+      const newMoment = await MomentsAPI.createMoment(momentData);
+      const moments = await MomentsAPI.getMoodBoard('東京', 'day');
+
+      const foundMoment = moments.find(m => m.id === newMoment.id);
+      expect(foundMoment).toBeDefined();
+      expect(foundMoment?.userId).toBe(momentData.userId);
+    });
+  });
+
+  describe('Extended Mock Data', () => {
+    it('should have at least 20 moments in mock data', async () => {
+      const cities = await MomentsAPI.getCitiesWithMoments();
+      let totalMoments = 0;
+
+      for (const city of cities) {
+        totalMoments += city.momentCount;
+      }
+
+      expect(totalMoments).toBeGreaterThanOrEqual(20);
+    });
+
+    it('should have moments from multiple cities', async () => {
+      const cities = await MomentsAPI.getCitiesWithMoments();
+
+      expect(cities.length).toBeGreaterThan(1);
+      expect(cities.some(c => c.cityName === '東京')).toBe(true);
+      expect(cities.some(c => c.cityName !== '東京')).toBe(true);
+    });
+
+    it('should have moments from all time categories', async () => {
+      const cities = await MomentsAPI.getCitiesWithMoments();
+      const allMoments: any[] = [];
+
+      for (const city of cities) {
+        const morning = await MomentsAPI.getMoodBoard(city.cityName, 'morning');
+        const day = await MomentsAPI.getMoodBoard(city.cityName, 'day');
+        const night = await MomentsAPI.getMoodBoard(city.cityName, 'night');
+        allMoments.push(...morning, ...day, ...night);
+      }
+
+      const hasMorning = allMoments.some(m => m.timeCategory === 'morning');
+      const hasDay = allMoments.some(m => m.timeCategory === 'day');
+      const hasNight = allMoments.some(m => m.timeCategory === 'night');
+
+      expect(hasMorning).toBe(true);
+      expect(hasDay).toBe(true);
+      expect(hasNight).toBe(true);
+    });
+
+    it('should have moments from multiple users', async () => {
+      const cities = await MomentsAPI.getCitiesWithMoments();
+      const userIds = new Set<string>();
+
+      for (const city of cities) {
+        const morning = await MomentsAPI.getMoodBoard(city.cityName, 'morning');
+        const day = await MomentsAPI.getMoodBoard(city.cityName, 'day');
+        const night = await MomentsAPI.getMoodBoard(city.cityName, 'night');
+
+        [...morning, ...day, ...night].forEach(m => userIds.add(m.userId));
+      }
+
+      expect(userIds.size).toBeGreaterThan(1);
+    });
+
+    it('should have varied reaction counts (0-50)', async () => {
+      const cities = await MomentsAPI.getCitiesWithMoments();
+      let hasLow = false;  // 0-10
+      let hasMid = false;  // 11-30
+      let hasHigh = false; // 31-50
+
+      for (const city of cities) {
+        const morning = await MomentsAPI.getMoodBoard(city.cityName, 'morning');
+        const day = await MomentsAPI.getMoodBoard(city.cityName, 'day');
+        const night = await MomentsAPI.getMoodBoard(city.cityName, 'night');
+
+        [...morning, ...day, ...night].forEach(m => {
+          if (m.reactionCount >= 0 && m.reactionCount <= 10) hasLow = true;
+          if (m.reactionCount >= 11 && m.reactionCount <= 30) hasMid = true;
+          if (m.reactionCount >= 31 && m.reactionCount <= 50) hasHigh = true;
+        });
+      }
+
+      expect(hasLow).toBe(true);
+      expect(hasMid).toBe(true);
+      expect(hasHigh).toBe(true);
+    });
+  });
 });
 
 describe('UsersAPI', () => {

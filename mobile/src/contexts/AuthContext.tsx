@@ -40,9 +40,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
    */
   const signInWithEmail = useCallback(
     async (email: string, password: string): Promise<void> => {
-      // Mock authentication
+      // Mock authentication - use user-1 to match UsersAPI mock data
       const mockUser: User = {
-        id: 'mock-user-id',
+        id: 'user-1',
         authId: 'mock-auth-id',
         username: email.split('@')[0],
         fcmToken: null,
@@ -76,8 +76,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
    * Mock Google Sign-In
    */
   const signInWithGoogle = useCallback(async (): Promise<void> => {
+    // Mock authentication - use user-2 to match UsersAPI mock data
     const mockUser: User = {
-      id: 'mock-google-user-id',
+      id: 'user-2',
       authId: 'mock-google-auth-id',
       username: 'GoogleUser',
       fcmToken: null,
@@ -98,8 +99,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
    * Mock Apple Sign-In
    */
   const signInWithApple = useCallback(async (): Promise<void> => {
+    // Mock authentication - use user-3 to match UsersAPI mock data
     const mockUser: User = {
-      id: 'mock-apple-user-id',
+      id: 'user-3',
       authId: 'mock-apple-auth-id',
       username: 'AppleUser',
       fcmToken: null,

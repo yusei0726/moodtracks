@@ -5,7 +5,7 @@
  * 街の「今のムード」を視覚的に表現
  */
 
-import React from 'react';
+import React, {memo, useCallback} from 'react';
 import {Image, StyleSheet, TouchableOpacity, View} from 'react-native';
 import MapboxGL from '@rnmapbox/maps';
 import {useNavigation} from '@react-navigation/native';
@@ -52,7 +52,7 @@ const calculateFanPositions = (
 /**
  * RepresentativeMomentsOverlay コンポーネント
  */
-export const RepresentativeMomentsOverlay: React.FC<Props> = ({
+const RepresentativeMomentsOverlayComponent: React.FC<Props> = ({
   moments,
   coordinate,
 }) => {
@@ -65,12 +65,13 @@ export const RepresentativeMomentsOverlay: React.FC<Props> = ({
 
   /**
    * 投稿タップ時のハンドラー
-   * TODO: MomentDetail 画面が実装されたら有効化
    */
-  const handleMomentPress = (momentId: string) => {
-    console.log('Moment tapped:', momentId);
-    // navigation.navigate('MomentDetail' as never, {momentId} as never);
-  };
+  const handleMomentPress = useCallback(
+    (momentId: string) => {
+      navigation.navigate('MomentDetail' as never, {momentId} as never);
+    },
+    [navigation],
+  );
 
   const positions = calculateFanPositions(coordinate);
 
@@ -101,6 +102,30 @@ export const RepresentativeMomentsOverlay: React.FC<Props> = ({
     </>
   );
 };
+
+// Performance optimization: Memoize component to prevent unnecessary re-renders
+export const RepresentativeMomentsOverlay = memo(
+  RepresentativeMomentsOverlayComponent,
+  (prevProps, nextProps) => {
+    // Custom comparison function for better memoization
+    if (prevProps.moments.length !== nextProps.moments.length) {
+      return false;
+    }
+    if (
+      prevProps.coordinate[0] !== nextProps.coordinate[0] ||
+      prevProps.coordinate[1] !== nextProps.coordinate[1]
+    ) {
+      return false;
+    }
+    // Check if moment IDs have changed
+    for (let i = 0; i < prevProps.moments.length; i++) {
+      if (prevProps.moments[i].id !== nextProps.moments[i].id) {
+        return false;
+      }
+    }
+    return true;
+  },
+);
 
 const styles = StyleSheet.create({
   imageContainer: {

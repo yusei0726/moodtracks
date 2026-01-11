@@ -11,10 +11,15 @@ import {
   StyleSheet,
   ActivityIndicator,
 } from 'react-native';
+import {useNavigation} from '@react-navigation/native';
+import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {TimeCategorySelector} from '../components/TimeCategorySelector';
 import {MomentCard} from '../components/MomentCard';
 import {MomentsAPI} from '../services/api';
 import type {Moment, TimeCategory} from '../types/database';
+import type {MainStackParamList} from '../types/navigation';
+
+type NavigationProp = NativeStackNavigationProp<MainStackParamList>;
 
 interface Props {
   route: {
@@ -25,6 +30,7 @@ interface Props {
 }
 
 export const MoodBoardScreen: React.FC<Props> = ({route}) => {
+  const navigation = useNavigation<NavigationProp>();
   const {cityName} = route.params;
   const [timeCategory, setTimeCategory] = useState<TimeCategory>('day');
   const [moments, setMoments] = useState<Moment[]>([]);
@@ -54,11 +60,33 @@ export const MoodBoardScreen: React.FC<Props> = ({route}) => {
     return baseSize + increment;
   };
 
+  const handleMomentPress = (momentId: string) => {
+    navigation.navigate('MomentDetail', {momentId});
+  };
+
   const renderItem = ({item}: {item: Moment}) => {
     const size = calculateCardSize(item.reactionCount);
     return (
-      <MomentCard moment={item} size={size} onReaction={loadMoments} />
+      <MomentCard
+        moment={item}
+        size={size}
+        onReaction={loadMoments}
+        onPress={() => handleMomentPress(item.id)}
+      />
     );
+  };
+
+  // Performance optimization: getItemLayout for fixed-size grid items
+  const getItemLayout = (_data: Moment[] | null | undefined, index: number) => {
+    const ITEM_HEIGHT = 170; // Base size (150) + margin (4*2) + spacing
+    const ITEMS_PER_ROW = 2;
+    const rowIndex = Math.floor(index / ITEMS_PER_ROW);
+
+    return {
+      length: ITEM_HEIGHT,
+      offset: ITEM_HEIGHT * rowIndex,
+      index,
+    };
   };
 
   return (
@@ -85,6 +113,13 @@ export const MoodBoardScreen: React.FC<Props> = ({route}) => {
           contentContainerStyle={styles.grid}
           refreshing={loading}
           onRefresh={loadMoments}
+          // Performance optimizations (Requirements: 17)
+          windowSize={5}
+          removeClippedSubviews={true}
+          maxToRenderPerBatch={10}
+          initialNumToRender={10}
+          getItemLayout={getItemLayout}
+          updateCellsBatchingPeriod={50}
         />
       )}
     </View>

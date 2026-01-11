@@ -908,7 +908,26 @@ PODS:
   - React-Mapbuffer (0.73.0):
     - glog
     - React-debug
+  - react-native-geolocation (3.4.0):
+    - glog
+    - RCT-Folly (= 2022.05.16.00)
+    - React-Core
+  - react-native-image-picker (5.7.0):
+    - React-Core
   - react-native-safe-area-context (5.6.2):
+    - React-Core
+  - react-native-slider (4.5.2):
+    - glog
+    - RCT-Folly (= 2022.05.16.00)
+    - React-Core
+  - react-native-video (6.18.0):
+    - glog
+    - RCT-Folly (= 2022.05.16.00)
+    - React-Core
+    - react-native-video/Video (= 6.18.0)
+  - react-native-video/Video (6.18.0):
+    - glog
+    - RCT-Folly (= 2022.05.16.00)
     - React-Core
   - React-nativeconfig (0.73.0)
   - React-NativeModulesApple (0.73.0):
@@ -1135,7 +1154,11 @@ DEPENDENCIES:
   - React-jsinspector (from `../node_modules/react-native/ReactCommon/jsinspector-modern`)
   - React-logger (from `../node_modules/react-native/ReactCommon/logger`)
   - React-Mapbuffer (from `../node_modules/react-native/ReactCommon`)
+  - "react-native-geolocation (from `../../node_modules/@react-native-community/geolocation`)"
+  - react-native-image-picker (from `../../node_modules/react-native-image-picker`)
   - react-native-safe-area-context (from `../../node_modules/react-native-safe-area-context`)
+  - "react-native-slider (from `../node_modules/@react-native-community/slider`)"
+  - react-native-video (from `../../node_modules/react-native-video`)
   - React-nativeconfig (from `../node_modules/react-native/ReactCommon`)
   - React-NativeModulesApple (from `../node_modules/react-native/ReactCommon/react/nativemodule/core/platform/ios`)
   - React-perflogger (from `../node_modules/react-native/ReactCommon/reactperflogger`)
@@ -1233,8 +1256,16 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native/ReactCommon/logger"
   React-Mapbuffer:
     :path: "../node_modules/react-native/ReactCommon"
+  react-native-geolocation:
+    :path: "../../node_modules/@react-native-community/geolocation"
+  react-native-image-picker:
+    :path: "../../node_modules/react-native-image-picker"
   react-native-safe-area-context:
     :path: "../../node_modules/react-native-safe-area-context"
+  react-native-slider:
+    :path: "../node_modules/@react-native-community/slider"
+  react-native-video:
+    :path: "../../node_modules/react-native-video"
   React-nativeconfig:
     :path: "../node_modules/react-native/ReactCommon"
   React-NativeModulesApple:
@@ -1325,7 +1356,11 @@ SPEC CHECKSUMS:
   React-jsinspector: 9f6fb9ed9f03a0fb961ab8dc2e0e0ee0dc729e77
   React-logger: 42ab166ad561dcbc09452a93cc339359b5f6bc50
   React-Mapbuffer: 0e82a445929fa5f27e1d6f31e90c6a461d15cbef
+  react-native-geolocation: fa6f4031769bf0053e24456c16511b00347d5c4c
+  react-native-image-picker: b981b88b807605540b2de3245c76e9729f418b37
   react-native-safe-area-context: 6c8805194166a9d6b3e53ba69ca76756c9bfb052
+  react-native-slider: e37e02c1d19d3d13aeaebf2351260a85c0dac170
+  react-native-video: f23d4a9bc91e3b248683ef437366efcffd9f7e18
   React-nativeconfig: a063483672b8add47a4875b0281e202908ff6747
   React-NativeModulesApple: c68bb78c2de1522f8bc41a23e404d8d4cbd5de30
   React-perflogger: b61e5db8e5167f5e70366e820766c492847c082e
@@ -1355,6 +1390,6 @@ SPEC CHECKSUMS:
   Turf: c9eb11a65d96af58cac523460fd40fec5061b081
   Yoga: 44003f970aa541b79dfdd59cf236fda41bd5890f
 
-PODFILE CHECKSUM: 1fe9563769edb0247c59adf112c654d668b93465
+PODFILE CHECKSUM: 14b82e913e7d07cf0fc938eaa70ca50b968b578e
 
 COCOAPODS: 1.16.2
